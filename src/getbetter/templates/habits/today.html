@@ -1,55 +1,93 @@
 {% extends "base.html" %}
 {% block title %}Today · GetBetter{% endblock %}
 {% block content %}
-<div class="page-heading">
+<div class="page-heading today-heading">
   <div>
+    <p class="eyebrow">YOUR DAILY PRACTICE</p>
     <h1>Today</h1>
-    <p>{{ today.strftime("%A, %B %-d, %Y") }}</p>
+    <p>{{ today.strftime("%A, %B %-d, %Y") }} <span aria-hidden="true">·</span> Small steps count.</p>
   </div>
   <a class="button button-primary" href="{{ url_for('habits.create') }}">Create a habit</a>
 </div>
 {% if habits %}
-  <ul class="habit-list">
-  {% for entry in habits %}
-    <li class="habit-card">
-      <div class="habit-card-heading">
-        <div>
-          <h2>{{ entry.habit.name }}</h2>
-          <p class="muted">{{ entry.habit.category }}{% if entry.habit.description %} · {{ entry.habit.description }}{% endif %}</p>
-        </div>
-        <span class="status {{ 'status-complete' if entry.today_check_in else 'status-incomplete' }}">
-          {{ "Complete today" if entry.today_check_in else "Not complete today" }}
-        </span>
+  {% set daily_habits = habits|selectattr("habit.schedule_type", "equalto", "daily")|list %}
+  {% set weekly_habits = habits|selectattr("habit.schedule_type", "equalto", "weekly")|list %}
+  <div class="today-groups">
+    {% if daily_habits %}
+    <section class="habit-group" aria-labelledby="daily-heading">
+      <div class="group-heading">
+        <h2 id="daily-heading">Daily habits</h2>
+        <span>{{ daily_habits|length }} {{ "habit" if daily_habits|length == 1 else "habits" }}</span>
       </div>
-      {% if entry.habit.schedule_type == "weekly" %}
-      <p>{{ entry.weekly_count }} of {{ entry.habit.weekly_target }} completions this week</p>
-      {% endif %}
-      <div class="actions">
-        {% if entry.today_check_in %}
-        <form method="post" action="{{ url_for('habits.undo_check_in', check_in_id=entry.today_check_in.id) }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button class="button button-secondary" type="submit">Undo today&apos;s check-in</button>
-        </form>
-        {% else %}
-        <form method="post" action="{{ url_for('habits.check_in', habit_id=entry.habit.id) }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button class="button button-primary" type="submit">Complete today</button>
-        </form>
-        {% endif %}
-        <a class="button button-secondary" href="{{ url_for('habits.edit', habit_id=entry.habit.id) }}">Edit</a>
-        <form method="post" action="{{ url_for('habits.pause', habit_id=entry.habit.id) }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button class="button button-secondary" type="submit">Pause</button>
-        </form>
-        <form method="post" action="{{ url_for('habits.archive', habit_id=entry.habit.id) }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button class="button button-secondary" type="submit">Archive</button>
-        </form>
-        <a class="text-link" href="{{ url_for('habits.confirm_delete', habit_id=entry.habit.id) }}">Delete</a>
+      <ul class="dashboard-list">
+      {% for entry in daily_habits %}
+        <li class="dashboard-habit {{ 'is-complete' if entry.today_check_in }}">
+          <div class="habit-details">
+            <h3>{{ entry.habit.name }}</h3>
+            <p>{{ entry.habit.category }}{% if entry.habit.description %}<span aria-hidden="true"> · </span>{{ entry.habit.description }}{% endif %}</p>
+          </div>
+          {% if entry.today_check_in %}
+          <form method="post" action="{{ url_for('habits.undo_check_in', check_in_id=entry.today_check_in.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="switch-control" type="submit" role="switch" aria-checked="true" aria-label="Mark {{ entry.habit.name }} incomplete">
+              <span class="switch-track" aria-hidden="true"><span></span></span>
+              <span class="switch-label">Done</span>
+            </button>
+          </form>
+          {% else %}
+          <form method="post" action="{{ url_for('habits.check_in', habit_id=entry.habit.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="switch-control" type="submit" role="switch" aria-checked="false" aria-label="Mark {{ entry.habit.name }} complete">
+              <span class="switch-track" aria-hidden="true"><span></span></span>
+              <span class="switch-label">Mark done</span>
+            </button>
+          </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+    {% if weekly_habits %}
+    <section class="habit-group" aria-labelledby="weekly-heading">
+      <div class="group-heading">
+        <h2 id="weekly-heading">Weekly focus</h2>
+        <span>Build your rhythm, at your pace</span>
       </div>
-    </li>
-  {% endfor %}
-  </ul>
+      <ul class="dashboard-list">
+      {% for entry in weekly_habits %}
+        <li class="dashboard-habit weekly-habit {{ 'is-complete' if entry.today_check_in }}">
+          <div class="habit-details">
+            <h3>{{ entry.habit.name }}</h3>
+            <p>{{ entry.habit.category }}{% if entry.habit.description %}<span aria-hidden="true"> · </span>{{ entry.habit.description }}{% endif %}</p>
+            <div class="weekly-progress">
+              <progress value="{{ entry.weekly_count }}" max="{{ entry.habit.weekly_target }}" aria-label="{{ entry.weekly_count }} of {{ entry.habit.weekly_target }} weekly completions"></progress>
+              <span>{{ entry.weekly_count }} of {{ entry.habit.weekly_target }} completions this week</span>
+            </div>
+          </div>
+          {% if entry.today_check_in %}
+          <form method="post" action="{{ url_for('habits.undo_check_in', check_in_id=entry.today_check_in.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="switch-control" type="submit" role="switch" aria-checked="true" aria-label="Mark {{ entry.habit.name }} incomplete">
+              <span class="switch-track" aria-hidden="true"><span></span></span>
+              <span class="switch-label">Done</span>
+            </button>
+          </form>
+          {% else %}
+          <form method="post" action="{{ url_for('habits.check_in', habit_id=entry.habit.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="switch-control" type="submit" role="switch" aria-checked="false" aria-label="Mark {{ entry.habit.name }} complete">
+              <span class="switch-track" aria-hidden="true"><span></span></span>
+              <span class="switch-label">Mark done</span>
+            </button>
+          </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </div>
 {% elif not has_active_habits %}
   <section class="empty-state">
     <h2>No active habits yet</h2>

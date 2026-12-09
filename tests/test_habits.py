@@ -379,6 +379,24 @@ def test_weekly_tracker_hides_met_target_and_shows_progress(
     assert b"1 of 3 completions this week" in response.data
 
 
+def test_today_dashboard_switch_reflects_completion_and_weekly_progress(
+    app, client, add_user, add_habit
+):
+    user = add_user()
+    habit = add_habit(user.id, name="Walk", schedule_type="weekly", weekly_target=2)
+    sign_in(client)
+
+    response = client.get("/")
+    assert b'role="switch" aria-checked="false"' in response.data
+    assert b'value="0" max="2"' in response.data
+
+    client.post(f"/habits/{habit.id}/check-ins")
+    response = client.get("/")
+    assert b'role="switch" aria-checked="true"' in response.data
+    assert b'value="1" max="2"' in response.data
+    assert b"1 of 2 completions this week" in response.data
+
+
 def test_progress_includes_archived_history_and_no_other_user_data(
     app, client, add_user, add_habit, add_check_in
 ):
@@ -395,6 +413,86 @@ def test_progress_includes_archived_history_and_no_other_user_data(
     assert b"Archived habit" in response.data
     assert b"Other private habit" not in response.data
     assert b"Undo this check-in" not in response.data
+
+
+def test_progress_dashboard_periods_and_owned_activity_summaries(
+    app, client, add_user, add_habit, add_check_in
+):
+    user = add_user()
+    daily = add_habit(user.id, name="Read")
+    weekly = add_habit(
+        user.id, name="Walk", schedule_type="weekly", weekly_target=3
+    )
+    paused = add_habit(user.id, name="Paused", status="paused")
+    archived = add_habit(user.id, name="Archived", status="archived")
+    today = today_for(app)
+    with app.app_context():
+        week_start, _week_end = current_week(today)
+    add_check_in(daily.id, today)
+    add_check_in(weekly.id, week_start)
+    add_check_in(paused.id, today)
+    add_check_in(archived.id, today - timedelta(days=10))
+    sign_in(client)
+
+    default_period = client.get("/progress")
+    assert default_period.status_code == 200
+    assert b"in the last 30 days" in default_period.data
+    assert b"<strong>4</strong>" in default_period.data
+    assert b"<strong>2</strong>" in default_period.data
+    assert b"1 <span>of 3</span>" in default_period.data
+    assert b"Archived" in default_period.data
+    assert default_period.data.count(b'class="consistency-cell level-') == 30
+
+    seven_days = client.get("/progress?period=7")
+    assert seven_days.status_code == 200
+    assert b"in the last 7 days" in seven_days.data
+    assert b"<strong>3</strong>" in seven_days.data
+    assert seven_days.data.count(b'class="consistency-cell level-') == 7
+
+    ninety_days = client.get("/progress?period=90")
+    assert ninety_days.status_code == 200
+    assert b"in the last 90 days" in ninety_days.data
+    assert ninety_days.data.count(b'class="consistency-cell level-') == 90
+    assert b"Daily completion counts for the last 90 days" in ninety_days.data
+
+
+def test_progress_rejects_unsupported_and_repeated_periods(client, add_user):
+    add_user()
+    sign_in(client)
+
+    assert client.get("/progress?period=14").status_code == 400
+    assert client.get("/progress?period=7&period=30").status_code == 400
+
+
+def test_progress_empty_activity_has_neutral_accessible_visuals(
+    client, add_user, add_habit
+):
+    user = add_user()
+    add_habit(user.id, name="Read")
+    sign_in(client)
+
+    response = client.get("/progress")
+
+    assert response.status_code == 200
+    assert b"No completions are recorded in this period." in response.data
+    assert b"0 completions" in response.data
+    assert response.data.count(b'class="consistency-cell level-0"') == 30
+    assert b"Weekly goal progress" not in response.data
+
+
+def test_progress_shows_weekly_target_milestone(
+    client, add_user, add_habit, add_check_in
+):
+    user = add_user()
+    habit = add_habit(
+        user.id, name="Walk", schedule_type="weekly", weekly_target=1
+    )
+    add_check_in(habit.id, today_for(client.application))
+    sign_in(client)
+
+    response = client.get("/progress")
+
+    assert b"You met all your active weekly targets this week." in response.data
 
 
 def test_management_page_exposes_paused_habit_resume_action(

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import date, timedelta
 
 from flask import (
     abort,
@@ -310,51 +311,144 @@ def undo_check_in(check_in_id: int):
 @habits_bp.get("/progress")
 @login_required
 def progress():
+    period_values = request.args.getlist("period")
+    if len(period_values) > 1 or (
+        period_values and period_values[0] not in {"7", "30", "90"}
+    ):
+        abort(400)
+    period = int(period_values[0]) if period_values else 30
     today_date = current_date()
-    dates = recent_dates(today=today_date)
-    week_start, week_end = current_week(today_date)
+    dates = recent_dates(days=period, today=today_date)
+    week_start, _week_end = current_week(today_date)
     habits = db.session.scalars(
         select(Habit)
         .where(
             Habit.user_id == current_user.id,
-            Habit.status.in_(("active", "archived")),
+            Habit.status.in_(("active", "paused", "archived")),
         )
         .order_by(Habit.created_at, Habit.id)
     ).all()
     if not habits:
-        return render_template("habits/progress.html", rows=[], dates=dates)
+        return render_template(
+            "habits/progress.html",
+            rows=[],
+            dates=dates,
+            period=period,
+            period_options=(7, 30, 90),
+        )
 
-    habit_ids = [habit.id for habit in habits]
-    all_check_ins = db.session.scalars(
-        select(CheckIn).where(
-            CheckIn.habit_id.in_(habit_ids),
-            CheckIn.date >= dates[0],
-            CheckIn.date <= dates[-1],
+    check_ins = db.session.scalars(
+        select(CheckIn)
+        .join(Habit)
+        .where(
+            Habit.user_id == current_user.id,
+            CheckIn.date >= min(dates[0], week_start),
+            CheckIn.date <= today_date,
         )
     ).all()
-    week_check_ins = db.session.scalars(
-        select(CheckIn).where(
-            CheckIn.habit_id.in_(habit_ids),
-            CheckIn.date >= week_start,
-            CheckIn.date <= week_end,
-        )
-    ).all()
-    by_habit_date = {(item.habit_id, item.date) for item in all_check_ins}
-    weekly_counts: dict[int, int] = defaultdict(int)
-    for item in week_check_ins:
-        weekly_counts[item.habit_id] += 1
+    date_set = set(dates)
+    selected_check_ins = {
+        (item.habit_id, item.date): item
+        for item in check_ins
+        if item.date in date_set
+    }
+    daily_habit_ids: dict[date, set[int]] = defaultdict(set)
+    weekly_dates: dict[int, set[date]] = defaultdict(set)
+    for item in check_ins:
+        if item.date in date_set:
+            daily_habit_ids[item.date].add(item.habit_id)
+        if item.date >= week_start:
+            weekly_dates[item.habit_id].add(item.date)
+
+    daily_totals = [
+        {"date": day, "count": len(daily_habit_ids[day])}
+        for day in dates
+    ]
+    max_daily_total = max((item["count"] for item in daily_totals), default=0)
+    trend = [
+        {
+            **item,
+            "bar_height": (
+                max(8, round(item["count"] / max_daily_total * 100))
+                if item["count"] and max_daily_total
+                else 0
+            ),
+            "show_label": index == 0 or index % 14 == 0 or index == len(dates) - 1,
+        }
+        for index, item in enumerate(daily_totals)
+    ]
+    heatmap_start = dates[0] - timedelta(days=dates[0].weekday())
+    heatmap = [
+        {
+            "date": item["date"],
+            "count": item["count"],
+            "column": ((item["date"] - heatmap_start).days // 7) + 1,
+            "row": item["date"].weekday() + 1,
+            "level": (
+                0
+                if item["count"] == 0
+                else 1
+                if item["count"] == 1
+                else 2
+                if item["count"] <= 3
+                else 3
+            ),
+        }
+        for item in daily_totals
+    ]
+
+    active_habits = [habit for habit in habits if habit.status == "active"]
+    weekly_habits = [
+        habit
+        for habit in active_habits
+        if habit.schedule_type == "weekly" and habit.weekly_target is not None
+    ]
+    weekly_count = sum(len(weekly_dates[habit.id]) for habit in weekly_habits)
+    weekly_target = sum(habit.weekly_target for habit in weekly_habits)
+    weekly_targets_met = bool(weekly_habits) and all(
+        len(weekly_dates[habit.id]) >= habit.weekly_target
+        for habit in weekly_habits
+    )
+    completion_count = len(selected_check_ins)
+    milestone = None
+    if weekly_targets_met:
+        milestone = "You met all your active weekly targets this week."
+    elif completion_count >= 10:
+        milestone = f"You recorded {completion_count} completions in this period."
 
     rows = [
         {
             "habit": habit,
-            "daily_status": [(day, (habit.id, day) in by_habit_date) for day in dates],
+            "completion_count": sum(
+                habit.id == habit_id for habit_id, _day in selected_check_ins
+            ),
+            "daily_status": [
+                (day, (habit.id, day) in selected_check_ins) for day in dates
+            ],
             "check_in_ids": {
-                item.date: item.id
-                for item in all_check_ins
-                if item.habit_id == habit.id
+                day: selected_check_ins[(habit.id, day)].id
+                for day in dates
+                if (habit.id, day) in selected_check_ins
             },
-            "weekly_count": weekly_counts[habit.id],
+            "weekly_count": len(weekly_dates[habit.id]),
         }
         for habit in habits
     ]
-    return render_template("habits/progress.html", rows=rows, dates=dates)
+    return render_template(
+        "habits/progress.html",
+        rows=rows,
+        dates=dates,
+        period=period,
+        period_options=(7, 30, 90),
+        completion_count=completion_count,
+        active_habit_count=len(active_habits),
+        daily_totals=daily_totals,
+        trend=trend,
+        heatmap=heatmap,
+        heatmap_columns=max(cell["column"] for cell in heatmap),
+        weekly_habit_count=len(weekly_habits),
+        weekly_count=weekly_count,
+        weekly_target=weekly_target,
+        weekly_progress_value=min(weekly_count, weekly_target),
+        milestone=milestone,
+    )

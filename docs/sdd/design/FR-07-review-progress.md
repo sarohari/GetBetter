@@ -6,7 +6,7 @@
 | Status | Ready for task decomposition |
 | Specification | [FR-07](../specs/FR-07-review-progress.md) |
 | Requirement | [FR-07](../requirements/FR-07-review-progress.md) |
-| Related designs | [FR-01](./FR-01-account-access-and-data-isolation.md), [FR-04](./FR-04-set-a-habit-schedule-and-target.md), [FR-05](./FR-05-record-and-correct-check-ins.md), [NFR-06](./NFR-06-supportive-progress-language.md) |
+| Related designs | [FR-01](./FR-01-account-access-and-data-isolation.md), [FR-04](./FR-04-set-a-habit-schedule-and-target.md), [FR-05](./FR-05-record-and-correct-check-ins.md), [FR-09](./FR-09-overall-progress-dashboard.md), [NFR-06](./NFR-06-supportive-progress-language.md) |
 
 ## 1. Design goal
 
@@ -61,5 +61,6 @@ state; owner isolation; timezone boundaries; and accessible labels.
 
 ## 7. Out of scope
 
-Advanced charts, lifetime analytics, streaks, rankings, recommendations,
-comparisons, and coaching.
+Overall dashboard summaries and visualizations are designed separately in
+[FR-09](./FR-09-overall-progress-dashboard.md). Lifetime analytics, streaks,
+rankings, recommendations, comparisons, and coaching remain out of scope.

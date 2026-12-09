@@ -52,5 +52,6 @@ account isolation.
 
 ## Out of scope
 
-Advanced charts, lifetime analytics, streaks, rankings, comparisons,
-recommendations, and coaching.
+Overall dashboard summaries and visualizations are covered separately by
+[FR-09](./FR-09-overall-progress-dashboard.md). Lifetime analytics, streaks,
+rankings, comparisons, recommendations, and coaching remain out of scope.
