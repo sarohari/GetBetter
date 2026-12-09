@@ -5,7 +5,7 @@
 | Type | Functional |
 | Priority | P0 — MVP |
 | Status | Draft for review |
-| Related requirements | FR-01, FR-03, FR-04, FR-05, FR-08 |
+| Related requirements | FR-01, FR-03, FR-04, FR-05, FR-08, FR-09 |
 
 ## Requirement
 
@@ -52,5 +52,6 @@ toward my weekly targets.
 
 ## Out of scope
 
-Advanced charts, lifetime analytics, streak scoring, comparisons, and
-recommendations.
+Overall dashboard summaries and visualizations are specified separately in
+[FR-09](./FR-09-overall-progress-dashboard.md). Lifetime analytics, streak
+scoring, comparisons, and recommendations remain out of scope.

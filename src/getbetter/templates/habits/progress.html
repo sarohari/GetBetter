@@ -1,57 +1,161 @@
 {% extends "base.html" %}
 {% block title %}Progress · GetBetter{% endblock %}
 {% block content %}
-<h1>Progress</h1>
-<p>Recent activity, shown one calendar date at a time.</p>
+<header class="progress-heading">
+  <div>
+    <p class="eyebrow">YOUR JOURNEY</p>
+    <h1>Your progress</h1>
+    <p>Small steps add up. Explore your activity over time.</p>
+  </div>
+  <nav class="period-picker" aria-label="Progress time period">
+    {% for option in period_options %}
+    <a href="{{ url_for('habits.progress', period=option) }}" {% if period == option %}aria-current="page"{% endif %}>
+      {{ option }} days
+    </a>
+    {% endfor %}
+  </nav>
+</header>
+
 {% if rows %}
-<ul class="habit-list">
-  {% for row in rows %}
-  <li class="habit-card">
-    <div class="habit-card-heading">
+<p class="period-caption">Showing {% if dates[0].year == dates[-1].year %}{{ dates[0].strftime("%b %-d") }} – {{ dates[-1].strftime("%b %-d, %Y") }}{% else %}{{ dates[0].strftime("%b %-d, %Y") }} – {{ dates[-1].strftime("%b %-d, %Y") }}{% endif %}</p>
+<section class="progress-summary" aria-label="Progress overview">
+  <article class="summary-card summary-primary">
+    <span class="summary-label">Completions</span>
+    <strong>{{ completion_count }}</strong>
+    <span class="summary-note">in the last {{ period }} days</span>
+  </article>
+  <article class="summary-card">
+    <span class="summary-label">Active habits</span>
+    <strong>{{ active_habit_count }}</strong>
+    <span class="summary-note">you’re currently tracking</span>
+  </article>
+  {% if weekly_habit_count %}
+  <article class="summary-card summary-weekly">
+    <span class="summary-label">Weekly goal progress</span>
+    <strong>{{ weekly_count }} <span>of {{ weekly_target }}</span></strong>
+    <progress value="{{ weekly_progress_value }}" max="{{ weekly_target }}" aria-label="{{ weekly_count }} completions against a combined target of {{ weekly_target }} for {{ weekly_habit_count }} active weekly habits"></progress>
+    <span class="summary-note">across {{ weekly_habit_count }} active weekly {{ "habit" if weekly_habit_count == 1 else "habits" }} · current week</span>
+  </article>
+  {% endif %}
+</section>
+
+{% if milestone %}
+<aside class="progress-milestone" aria-label="A progress highlight">
+  <p>{{ milestone }}</p>
+</aside>
+{% endif %}
+
+{% if completion_count == 0 %}
+<p class="no-activity-note" role="status">No completions are recorded in this period. Your progress history will appear here as you check in.</p>
+{% endif %}
+
+<div class="progress-visuals">
+  <section class="progress-panel trend-panel" aria-labelledby="trend-heading">
+    <div class="panel-heading">
       <div>
-        <h2>{{ row.habit.name }}</h2>
-        <p class="muted">{{ row.habit.category }}{% if row.habit.status == "archived" %} · Archived{% endif %}</p>
+        <h2 id="trend-heading">Completion trend</h2>
+        <p>Recorded completions by day</p>
       </div>
+      <span class="panel-period">{{ period }} days</span>
     </div>
-    {% if row.habit.schedule_type == "weekly" %}
-    <p>{{ row.weekly_count }} of {{ row.habit.weekly_target }} completions this week</p>
-    {% else %}
-    <h3>Last seven dates</h3>
-    {% endif %}
-    <ul class="date-list">
-      {% for day, complete in row.daily_status %}
-      <li>
-        <span>{{ day.strftime("%a, %b %-d") }}</span>
-        <span class="status {{ 'status-complete' if complete else 'status-incomplete' }}">
-          {{ "Complete" if complete else "No completion recorded" }}
-        </span>
-        {% if row.habit.status == "active" and day in row.check_in_ids %}
-        <form method="post" action="{{ url_for('habits.undo_check_in', check_in_id=row.check_in_ids[day]) }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button class="button button-secondary" type="submit">Undo this check-in</button>
-        </form>
-        <form method="post" action="{{ url_for('habits.check_in', habit_id=row.habit.id) }}" class="inline-correction">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <input type="hidden" name="check_in_id" value="{{ row.check_in_ids[day] }}">
-          <label for="correct-{{ row.check_in_ids[day] }}">Correct date</label>
-          <input id="correct-{{ row.check_in_ids[day] }}" type="date" name="date" value="{{ day.isoformat() }}" max="{{ dates[-1].isoformat() }}">
-          <button class="button button-secondary" type="submit">Save date</button>
-        </form>
+    <ol class="trend-chart" style="--trend-count: {{ trend|length }}" aria-label="Daily completion counts for the last {{ period }} days">
+      {% for point in trend %}
+      <li class="trend-point" title="{{ point.date.strftime('%A, %B %-d') }}: {{ point.count }} {{ 'completion' if point.count == 1 else 'completions' }}">
+        <span class="visually-hidden">{{ point.date.strftime("%A, %B %-d") }}: {{ point.count }} {{ "completion" if point.count == 1 else "completions" }}</span>
+        <span class="trend-bar" style="height: {{ point.bar_height }}%" aria-hidden="true"></span>
+        {% if point.show_label %}
+        <span class="trend-date" aria-hidden="true">{{ point.date.strftime("%b %-d") }}</span>
         {% endif %}
       </li>
       {% endfor %}
-    </ul>
-    {% if row.habit.status == "active" %}
-    <form method="post" action="{{ url_for('habits.check_in', habit_id=row.habit.id) }}" class="backfill-form">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <label for="backfill-{{ row.habit.id }}">Record a past completion</label>
-      <input id="backfill-{{ row.habit.id }}" type="date" name="date" max="{{ dates[-1].isoformat() }}" required>
-      <button class="button button-secondary" type="submit">Record date</button>
-    </form>
-    {% endif %}
-  </li>
-  {% endfor %}
-</ul>
+    </ol>
+  </section>
+
+  <section class="progress-panel consistency-panel" aria-labelledby="consistency-heading">
+    <div class="panel-heading">
+      <div>
+        <h2 id="consistency-heading">Consistency</h2>
+        <p>Each tile is one calendar day</p>
+      </div>
+      <span class="panel-period">{{ period }} days</span>
+    </div>
+    <ol class="consistency-grid" style="--heatmap-columns: {{ heatmap_columns }}" aria-label="Daily completions in the last {{ period }} days">
+      {% for cell in heatmap %}
+      <li class="consistency-cell level-{{ cell.level }}" style="grid-column: {{ cell.column }}; grid-row: {{ cell.row }}" title="{{ cell.date.strftime('%A, %B %-d') }}: {{ cell.count }} {{ 'completion' if cell.count == 1 else 'completions' }}">
+        <span class="visually-hidden">{{ cell.date.strftime("%A, %B %-d") }}: {{ cell.count }} {{ "completion" if cell.count == 1 else "completions" }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    <div class="consistency-legend" aria-label="Completions per day">
+      <span>No activity</span><i class="level-0" aria-hidden="true"></i>
+      <span>1</span><i class="level-1" aria-hidden="true"></i>
+      <span>2-3</span><i class="level-2" aria-hidden="true"></i>
+      <span>4+</span><i class="level-3" aria-hidden="true"></i>
+    </div>
+  </section>
+</div>
+
+<section class="habit-progress-section" aria-labelledby="habits-heading">
+  <div class="panel-heading">
+    <div>
+      <h2 id="habits-heading">Your habits</h2>
+      <p>Activity in the selected period, with recent dates for detail.</p>
+    </div>
+  </div>
+  <ul class="progress-habit-list">
+    {% for row in rows %}
+    <li class="progress-habit">
+      <div class="progress-habit-heading">
+        <div>
+          <h3>{{ row.habit.name }}</h3>
+          <p>{{ row.habit.category }}{% if row.habit.status != "active" %} · {{ row.habit.status|capitalize }}{% endif %}</p>
+        </div>
+        <span class="habit-total">{{ row.completion_count }} {{ "completion" if row.completion_count == 1 else "completions" }}</span>
+      </div>
+      {% if row.habit.status == "active" and row.habit.schedule_type == "weekly" %}
+      <div class="habit-weekly-progress">
+        <progress value="{{ row.weekly_count if row.weekly_count < row.habit.weekly_target else row.habit.weekly_target }}" max="{{ row.habit.weekly_target }}" aria-label="{{ row.weekly_count }} of {{ row.habit.weekly_target }} current-week completions for {{ row.habit.name }}"></progress>
+        <span>{{ row.weekly_count }} of {{ row.habit.weekly_target }} completions this week</span>
+      </div>
+      {% endif %}
+      <details class="habit-history">
+        <summary>Review date history{% if row.habit.status == "active" %} and corrections{% endif %}</summary>
+        <ul class="date-list">
+          {% for day, complete in row.daily_status %}
+          <li>
+            <span>{{ day.strftime("%a, %b %-d") }}</span>
+            <span class="status {{ 'status-complete' if complete else 'status-incomplete' }}">
+              {{ "Complete" if complete else "No completion recorded" }}
+            </span>
+            {% if row.habit.status == "active" and day in row.check_in_ids %}
+            <form method="post" action="{{ url_for('habits.undo_check_in', check_in_id=row.check_in_ids[day]) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="button button-secondary" type="submit">Undo this check-in</button>
+            </form>
+            <form method="post" action="{{ url_for('habits.check_in', habit_id=row.habit.id) }}" class="inline-correction">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="check_in_id" value="{{ row.check_in_ids[day] }}">
+              <label for="correct-{{ row.check_in_ids[day] }}">Correct date</label>
+              <input id="correct-{{ row.check_in_ids[day] }}" type="date" name="date" value="{{ day.isoformat() }}" max="{{ dates[-1].isoformat() }}">
+              <button class="button button-secondary" type="submit">Save date</button>
+            </form>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% if row.habit.status == "active" %}
+        <form method="post" action="{{ url_for('habits.check_in', habit_id=row.habit.id) }}" class="backfill-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="backfill-{{ row.habit.id }}">Record a past completion</label>
+          <input id="backfill-{{ row.habit.id }}" type="date" name="date" max="{{ dates[-1].isoformat() }}" required>
+          <button class="button button-secondary" type="submit">Record date</button>
+        </form>
+        {% endif %}
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
 {% else %}
 <section class="empty-state">
   <h2>No progress to show yet</h2>

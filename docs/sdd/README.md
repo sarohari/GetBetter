@@ -19,7 +19,7 @@ implemented. Update a requirement before changing its implementation scope.
 
 ## Current status
 
-The requirement files are an initial MVP baseline for review. They do not
-authorize implementation choices beyond the stated product constraints.
+The original requirements remain the initial MVP baseline. FR-09 adds a P1
+progress-dashboard enhancement, approved and implemented in the application.
 Questions and decisions that need review are recorded in the individual
 requirement files.

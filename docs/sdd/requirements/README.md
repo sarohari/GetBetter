@@ -1,8 +1,8 @@
-# MVP requirements
+# Product requirements
 
 Each requirement is maintained in its own file so it can be reviewed,
-specified, implemented, and tested independently. The initial MVP requirement
-set is:
+specified, implemented, and tested independently. The requirement set
+includes the MVP baseline and proposed enhancements:
 
 ## Functional requirements
 
@@ -14,6 +14,7 @@ set is:
 - [FR-06 — View habits due today](./FR-06-view-habits-due-today.md)
 - [FR-07 — Review progress](./FR-07-review-progress.md)
 - [FR-08 — Provide validation and feedback](./FR-08-provide-validation-and-feedback.md)
+- [FR-09 — View an overall progress dashboard](./FR-09-overall-progress-dashboard.md)
 
 ## Non-functional requirements
 

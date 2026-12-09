@@ -5,7 +5,7 @@
 | Type | Functional specification |
 | Status | Approved for implementation |
 | Implements | [FR-07](../requirements/FR-07-review-progress.md) |
-| Related requirements | [FR-01](../requirements/FR-01-account-access-and-data-isolation.md), [FR-03](../requirements/FR-03-manage-a-habit-lifecycle.md), [FR-04](../requirements/FR-04-set-a-habit-schedule-and-target.md), [FR-05](../requirements/FR-05-record-and-correct-check-ins.md), [FR-08](../requirements/FR-08-provide-validation-and-feedback.md), [NFR-02](../requirements/NFR-02-responsive-and-accessible-use.md), [NFR-06](../requirements/NFR-06-supportive-progress-language.md) |
+| Related requirements | [FR-01](../requirements/FR-01-account-access-and-data-isolation.md), [FR-03](../requirements/FR-03-manage-a-habit-lifecycle.md), [FR-04](../requirements/FR-04-set-a-habit-schedule-and-target.md), [FR-05](../requirements/FR-05-record-and-correct-check-ins.md), [FR-08](../requirements/FR-08-provide-validation-and-feedback.md), [FR-09](../requirements/FR-09-overall-progress-dashboard.md), [NFR-02](../requirements/NFR-02-responsive-and-accessible-use.md), [NFR-06](../requirements/NFR-06-supportive-progress-language.md) |
 | Stack | [MVP technology stack](./TECH-STACK.md) |
 | Scope | MVP current-week progress and recent habit history |
 
@@ -92,5 +92,7 @@ For a weekly-target habit:
 
 ## 9. Out of scope
 
-Advanced charts, lifetime analytics, streak scoring, comparisons,
-leaderboards, recommendations, and coaching.
+Overall dashboard summaries and visualizations are specified separately in
+[FR-09](../requirements/FR-09-overall-progress-dashboard.md). Lifetime
+analytics, streak scoring, comparisons, leaderboards, recommendations, and
+coaching remain out of scope.
