@@ -2,6 +2,26 @@
 {% block title %}Delete {{ habit.name }} · GetBetter{% endblock %}
 {% block content %}
 <section class="narrow">
+  {% if linked_rewards %}
+  <h1>Remove {{ habit.name }} from rewards first</h1>
+  <p>This habit is part of one or more personal rewards and cannot be deleted while those links exist.</p>
+  <ul class="linked-reward-list">
+    {% for target, reward in linked_rewards %}
+    <li>
+      <a href="{{ url_for('rewards.detail', reward_id=reward.id) }}">{{ reward.description }}</a>
+      <span class="muted"> · {{ reward.start_date.strftime("%b %-d, %Y") }} – {{ reward.end_date.strftime("%b %-d, %Y") }}</span>
+      {% if reward.outcome in ("earned", "consolation", "not_obtained") %}
+      <span class="field-help">Unlink this finalized target from its reward to enable deletion.</span>
+      {% elif today < reward.start_date %}
+      <span class="field-help">Remove this target from the upcoming reward criteria.</span>
+      {% else %}
+      <span class="field-help">This reward's targets are locked until its outcome is finalized.</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <a class="button button-secondary" href="{{ url_for('habits.manage') }}">Back to habits</a>
+  {% else %}
   <h1>Delete {{ habit.name }}?</h1>
   <p>This permanently deletes the habit and all of its associated check-ins. This action cannot be undone.</p>
   <form method="post" action="{{ url_for('habits.delete', habit_id=habit.id) }}" class="actions">
@@ -10,5 +30,6 @@
     <button class="button button-danger" type="submit">Delete habit and check-ins</button>
     <a class="button button-secondary" href="{{ url_for('habits.manage') }}">Cancel</a>
   </form>
+  {% endif %}
 </section>
 {% endblock %}

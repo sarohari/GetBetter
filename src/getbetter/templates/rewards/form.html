@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · GetBetter{% endblock %}
+{% block content %}
+<section class="narrow reward-form-page">
+  <h1>{{ title }}</h1>
+  <p class="muted">Choose a reward period and measurable habit targets.</p>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="field">
+      {{ form.description.label }}
+      {{ form.description(maxlength=120, required=true, aria_describedby="description-errors" if form.description.errors else none) }}
+      {% if form.description.errors %}
+      <ul class="field-errors" id="description-errors">{% for error in form.description.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    <div class="reward-date-fields">
+      <div class="field">
+        {{ form.start_date.label }}
+        {{ form.start_date(type="date", min=today.isoformat(), required=true, aria_describedby="start-date-errors" if form.start_date.errors else none) }}
+        {% if form.start_date.errors %}
+        <ul class="field-errors" id="start-date-errors">{% for error in form.start_date.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+      <div class="field">
+        {{ form.end_date.label }}
+        {{ form.end_date(type="date", min=today.isoformat(), required=true, aria_describedby="end-date-errors" if form.end_date.errors else none) }}
+        {% if form.end_date.errors %}
+        <ul class="field-errors" id="end-date-errors">{% for error in form.end_date.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+    </div>
+
+    <fieldset class="reward-target-fieldset">
+      <legend>Habit targets</legend>
+      <p class="field-help">Count a habit once for each calendar date with a recorded completion.</p>
+      {% for target in form.targets %}
+      <fieldset class="reward-target-row">
+        <legend>Target {{ loop.index }}</legend>
+        {{ target.form.target_id() }}
+        <div class="field">
+          {{ target.form.habit_id.label }}
+          {{ target.form.habit_id(required=true, aria_describedby="habit-errors-" ~ loop.index if target.form.habit_id.errors else none) }}
+          {% if target.form.habit_id.errors %}
+          <ul class="field-errors" id="habit-errors-{{ loop.index }}">{% for error in target.form.habit_id.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+        <div class="field">
+          {{ target.form.required_days.label }}
+          {{ target.form.required_days(type="number", min=1, inputmode="numeric", required=true, aria_describedby="days-errors-" ~ loop.index if target.form.required_days.errors else none) }}
+          {% if target.form.required_days.errors %}
+          <ul class="field-errors" id="days-errors-{{ loop.index }}">{% for error in target.form.required_days.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+      </fieldset>
+      {% endfor %}
+      <button class="button button-secondary" type="submit" name="action" value="add_target" formnovalidate>Add another target</button>
+    </fieldset>
+
+    <div class="field">
+      {{ form.success_mode.label }}
+      {{ form.success_mode(required=true) }}
+    </div>
+    {% if form.required_target_count.errors %}
+    <div class="field">
+      {{ form.required_target_count.label }}
+      {{ form.required_target_count(type="number", min=1, max=form.targets|length, required=true, aria_describedby="required-target-errors") }}
+      <ul class="field-errors" id="required-target-errors">{% for error in form.required_target_count.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+    </div>
+    {% else %}
+    <div class="field">
+      {{ form.required_target_count.label }}
+      {{ form.required_target_count(type="number", min=1, max=form.targets|length) }}
+      <p class="field-help">Only used when choosing a minimum number of targets.</p>
+    </div>
+    {% endif %}
+
+    <div class="actions">
+      <button class="button button-primary" type="submit">Save reward</button>
+      <a class="button button-secondary" href="{{ url_for('rewards.index') }}">Cancel</a>
+    </div>
+  </form>
+
+  {% if reward %}
+  <section class="target-removal-section" aria-labelledby="remove-targets-heading">
+    <h2 id="remove-targets-heading">Remove a target</h2>
+    <p class="field-help">This reward has not started yet. At least one target must remain.</p>
+    {% for target in reward.targets %}
+    <form method="post" action="{{ url_for('rewards.remove_target', reward_id=reward.id, target_id=target.id) }}" class="target-removal-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <span>{{ target.habit_name_snapshot }} · {{ target.required_days }} days</span>
+      {% if reward.success_mode == "minimum" %}
+      <label for="required-after-{{ target.id }}">Minimum targets to meet after removal</label>
+      <input id="required-after-{{ target.id }}" type="number" name="required_target_count" min="1" max="{{ reward.targets|length - 1 }}" value="{{ reward.required_target_count }}" required>
+      {% endif %}
+      <button class="button button-secondary" type="submit">Remove target</button>
+    </form>
+    {% endfor %}
+  </section>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ item.reward.description }} · GetBetter{% endblock %}
+{% block content %}
+<section class="reward-detail">
+  <p class="eyebrow">
+    {% if item.is_upcoming %}UPCOMING REWARD
+    {% elif item.is_active %}REWARD IN PROGRESS
+    {% elif item.is_ended_unresolved %}READY TO REVIEW
+    {% elif item.is_awaiting_decision %}OUTCOME TO CHOOSE
+    {% else %}REWARD RESULT{% endif %}
+  </p>
+  <h1>{{ item.reward.description }}</h1>
+  <p class="reward-period">{{ item.reward.start_date.strftime("%b %-d, %Y") }} – {{ item.reward.end_date.strftime("%b %-d, %Y") }}</p>
+  {% if item.reward.success_mode == "all" %}
+  <p class="reward-rule">Success rule: meet every target.</p>
+  {% else %}
+  <p class="reward-rule">Success rule: meet at least {{ item.reward.required_target_count }} target{{ "" if item.reward.required_target_count == 1 else "s" }}.</p>
+  {% endif %}
+
+  <section class="reward-target-section" aria-labelledby="reward-targets-heading">
+    <h2 id="reward-targets-heading">Target progress</h2>
+    <ul class="reward-target-list reward-target-list-detail">
+      {% for target in item.targets %}
+      <li>
+        <div>
+          <h3>{{ target.habit_name }}</h3>
+          <p>{{ target.completed_days }} of {{ target.required_days }} days</p>
+        </div>
+        <span class="status">{{ "Met" if target.met else "In progress" if item.is_active or item.is_upcoming else "Not met" }}</span>
+        {% if item.is_finalized and target.target.habit_id %}
+        <form method="post" action="{{ url_for('rewards.remove_target', reward_id=item.reward.id, target_id=target.target.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="button button-secondary" type="submit">Unlink habit</button>
+        </form>
+        {% elif item.is_finalized and not target.target.habit_id %}
+        <span class="field-help">Historical target snapshot</span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% if item.is_ended_unresolved %}
+  <section class="reward-resolution" aria-labelledby="review-reward-heading">
+    <h2 id="review-reward-heading">Review this reward</h2>
+    <p>Your recorded progress for this period will be saved when you review it.</p>
+    <form method="post" action="{{ url_for('rewards.resolve', reward_id=item.reward.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button button-primary" type="submit">Review outcome</button>
+    </form>
+  </section>
+  {% elif item.is_awaiting_decision %}
+  <section class="reward-resolution" aria-labelledby="choose-outcome-heading">
+    <h2 id="choose-outcome-heading">Choose what feels right</h2>
+    <p>Your progress snapshot is saved. You can choose a consolation reward or mark this reward as not obtained.</p>
+    {% if item.suggest_consolation %}
+    <p class="reward-suggestion" role="status">You reached at least 90% average progress across your targets. A consolation reward may be a good fit.</p>
+    {% endif %}
+    <div class="actions">
+      <form method="post" action="{{ url_for('rewards.choose_outcome', reward_id=item.reward.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="outcome" value="consolation">
+        <button class="button button-primary" type="submit">Choose consolation</button>
+      </form>
+      <form method="post" action="{{ url_for('rewards.choose_outcome', reward_id=item.reward.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="outcome" value="not_obtained">
+        <button class="button button-secondary" type="submit">Mark not obtained</button>
+      </form>
+    </div>
+    <p class="field-help">You can leave this decision for later. Your saved progress will not change.</p>
+  </section>
+  {% elif item.is_finalized %}
+  <section class="reward-resolution" aria-labelledby="saved-outcome-heading">
+    <h2 id="saved-outcome-heading">Outcome</h2>
+    <p class="reward-outcome">{{ item.reward.outcome|replace("_", " ")|capitalize }}</p>
+    <p>Your outcome and progress snapshot are saved. Later check-in corrections will not change this result.</p>
+  </section>
+  {% endif %}
+
+  <div class="actions">
+    {% if item.is_upcoming %}
+    <a class="button button-secondary" href="{{ url_for('rewards.edit', reward_id=item.reward.id) }}">Edit reward</a>
+    {% endif %}
+    <a class="button button-secondary" href="{{ url_for('rewards.index') }}">All rewards</a>
+  </div>
+</section>
+{% endblock %}

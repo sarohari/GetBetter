@@ -4,8 +4,8 @@
 |---|---|
 | Type | Functional |
 | Priority | P0 — MVP |
-| Status | Draft for review |
-| Related requirements | FR-01, FR-02, FR-04, FR-05 |
+| Status | Approved for implementation |
+| Related requirements | FR-01, FR-02, FR-04, FR-05, FR-10 |
 
 ## Requirement
 
@@ -32,6 +32,11 @@ longer want to follow.
   check-ins for historical progress.
 - Deletion is a distinct, destructive action and must require a clear
   confirmation before it is performed.
+- A habit linked to any personal reward target cannot be deleted until the
+  user removes or unlinks it from every reward target. Targets in upcoming
+  rewards may be removed; targets in active or unresolved rewards remain
+  locked until the reward is finalized. A finalized target may be unlinked
+  while preserving its historical snapshot and outcome.
 - On deletion, the habit and its associated check-ins are deleted. This
   consequence must be disclosed in the confirmation.
 - All lifecycle actions are limited to the habit's owner.
@@ -45,12 +50,19 @@ longer want to follow.
    its schedule.
 3. Given an owned active habit, when the user archives it, then it is omitted
    from active tracking and its prior check-ins remain available in history.
-4. Given an owned habit, when the user requests deletion, then the app
-   explains that its check-ins will also be deleted and requires confirmation.
+4. Given an owned habit with no reward target links, when the user requests
+   deletion, then the app explains that its check-ins will also be deleted
+   and requires confirmation.
 5. Given an unconfirmed deletion, when the user cancels, then the habit and
    check-ins remain unchanged.
 6. Given a habit owned by another account, when a user attempts any lifecycle
    action, then the action is denied and the record remains unchanged.
+7. Given a habit linked to one or more reward targets, when the user attempts
+   deletion, then deletion is blocked and the linked reward(s) and habit
+   remain unchanged.
+8. Given a habit has been removed or unlinked from every reward target, when
+   the user confirms deletion, then the habit and its associated check-ins
+   can be deleted without changing any finalized reward snapshot or outcome.
 
 ## Out of scope
 

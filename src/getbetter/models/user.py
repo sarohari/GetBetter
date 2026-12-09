@@ -24,3 +24,9 @@ class User(UserMixin, db.Model):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+    personal_rewards = db.relationship(
+        "PersonalReward",
+        back_populates="user",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
