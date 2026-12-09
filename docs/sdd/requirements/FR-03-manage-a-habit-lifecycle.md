@@ -55,8 +55,3 @@ longer want to follow.
 ## Out of scope
 
 Restoring deleted records, bulk operations, and a recycle bin.
-
-## Open questions for review
-
-- The draft defines archive as retaining history and delete as permanent
-  removal. Confirm this distinction before specifications are written.

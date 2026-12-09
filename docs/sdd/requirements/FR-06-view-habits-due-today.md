@@ -27,6 +27,9 @@ have already completed.
 - The view includes active daily habits due on the current date.
 - The view includes active weekly-target habits and shows progress toward
   their current-week target.
+- A weekly-target habit remains visible in today's view each day until its
+  current-week target is met. Once met, it is no longer shown as due for the
+  remainder of that week.
 - Paused and archived habits do not appear in the active due-today list.
 - Each listed habit has a visible completion status and an available
   check-in action.
@@ -46,12 +49,13 @@ have already completed.
    empty state explains how to add a habit.
 5. Given a user with habits due on a different date, when today's view is
    rendered, then those habits are not incorrectly presented as due today.
+6. Given a weekly-target habit whose target has not been met, when the user
+   opens today's view on any day of the current week, then the habit is shown
+   with its current-week progress.
+7. Given a weekly-target habit whose target has been met, when the user opens
+   today's view for the remainder of that week, then the habit is not shown as
+   due.
 
 ## Out of scope
 
 Calendar integrations, notifications, and a configurable dashboard.
-
-## Open questions for review
-
-- For weekly-target habits, confirm whether they should remain visible every
-  day of the week until the target is met. This draft assumes that they do.

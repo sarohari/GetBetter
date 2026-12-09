@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Page not found · GetBetter{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Page not found</h1>
+  <p>That page or record is unavailable.</p>
+  {% if current_user.is_authenticated %}
+  <a href="{{ url_for('habits.today') }}">Return to today</a>
+  {% else %}
+  <a href="{{ url_for('auth.login') }}">Sign in</a>
+  {% endif %}
+</section>
+{% endblock %}

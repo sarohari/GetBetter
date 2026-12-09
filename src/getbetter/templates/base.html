@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}GetBetter{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="{{ url_for('habits.today') if current_user.is_authenticated else url_for('auth.login') }}">GetBetter</a>
+      {% if current_user.is_authenticated %}
+      <nav aria-label="Main navigation">
+        <a href="{{ url_for('habits.today') }}">Today</a>
+        <a href="{{ url_for('habits.manage') }}">Manage habits</a>
+        <a href="{{ url_for('habits.progress') }}">Progress</a>
+        <form class="inline-form" action="{{ url_for('auth.logout') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="link-button" type="submit">Sign out</button>
+        </form>
+      </nav>
+      {% endif %}
+    </header>
+    <main id="main-content" class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <section class="flash-list" aria-label="Notifications">
+          {% for category, message in messages %}
+          <p class="flash flash-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+          {% endfor %}
+        </section>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+      <p>Small steps count. Your progress is personal.</p>
+    </footer>
+  </body>
+</html>

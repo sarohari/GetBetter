@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ habit.name }} · GetBetter{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Delete {{ habit.name }}?</h1>
+  <p>This permanently deletes the habit and all of its associated check-ins. This action cannot be undone.</p>
+  <form method="post" action="{{ url_for('habits.delete', habit_id=habit.id) }}" class="actions">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="confirm" value="yes">
+    <button class="button button-danger" type="submit">Delete habit and check-ins</button>
+    <a class="button button-secondary" href="{{ url_for('habits.manage') }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

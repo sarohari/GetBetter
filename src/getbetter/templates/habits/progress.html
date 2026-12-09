@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Progress · GetBetter{% endblock %}
+{% block content %}
+<h1>Progress</h1>
+<p>Recent activity, shown one calendar date at a time.</p>
+{% if rows %}
+<ul class="habit-list">
+  {% for row in rows %}
+  <li class="habit-card">
+    <div class="habit-card-heading">
+      <div>
+        <h2>{{ row.habit.name }}</h2>
+        <p class="muted">{{ row.habit.category }}{% if row.habit.status == "archived" %} · Archived{% endif %}</p>
+      </div>
+    </div>
+    {% if row.habit.schedule_type == "weekly" %}
+    <p>{{ row.weekly_count }} of {{ row.habit.weekly_target }} completions this week</p>
+    {% else %}
+    <h3>Last seven dates</h3>
+    {% endif %}
+    <ul class="date-list">
+      {% for day, complete in row.daily_status %}
+      <li>
+        <span>{{ day.strftime("%a, %b %-d") }}</span>
+        <span class="status {{ 'status-complete' if complete else 'status-incomplete' }}">
+          {{ "Complete" if complete else "No completion recorded" }}
+        </span>
+        {% if row.habit.status == "active" and day in row.check_in_ids %}
+        <form method="post" action="{{ url_for('habits.undo_check_in', check_in_id=row.check_in_ids[day]) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="button button-secondary" type="submit">Undo this check-in</button>
+        </form>
+        <form method="post" action="{{ url_for('habits.check_in', habit_id=row.habit.id) }}" class="inline-correction">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="check_in_id" value="{{ row.check_in_ids[day] }}">
+          <label for="correct-{{ row.check_in_ids[day] }}">Correct date</label>
+          <input id="correct-{{ row.check_in_ids[day] }}" type="date" name="date" value="{{ day.isoformat() }}" max="{{ dates[-1].isoformat() }}">
+          <button class="button button-secondary" type="submit">Save date</button>
+        </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% if row.habit.status == "active" %}
+    <form method="post" action="{{ url_for('habits.check_in', habit_id=row.habit.id) }}" class="backfill-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="backfill-{{ row.habit.id }}">Record a past completion</label>
+      <input id="backfill-{{ row.habit.id }}" type="date" name="date" max="{{ dates[-1].isoformat() }}" required>
+      <button class="button button-secondary" type="submit">Record date</button>
+    </form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<section class="empty-state">
+  <h2>No progress to show yet</h2>
+  <p>No activity is recorded for your habits yet.</p>
+  <a class="button button-primary" href="{{ url_for('habits.create') }}">Create a habit</a>
+</section>
+{% endif %}
+{% endblock %}

@@ -29,6 +29,9 @@ mistaken entry.
 - The MVP supports completion or not-completed; it does not require partial
   completion, notes, measurements, or attachments.
 - The user can undo a completion from the tracking interface.
+- The user can backfill a completion for any past calendar date for an owned
+  active habit. The MVP imposes no fixed lookback limit.
+- Check-ins cannot be created for future dates.
 - A user can only create or change check-ins for their own habits.
 - The application uses one consistent calendar-date and timezone rule
   throughout check-ins, due-today display, and progress calculations. The
@@ -40,21 +43,19 @@ mistaken entry.
    then the completion is saved and reflected in the tracker.
 2. Given a recorded completion, when the user undoes it, then it no longer
    contributes to progress.
-3. Given a completion for a date that is not today, when the product's
-   supported correction flow is used, then the saved date is corrected
-   without creating a duplicate completion.
+3. Given a recorded completion, when the user corrects its date, then the
+   saved date is corrected without creating a duplicate completion.
 4. Given a paused, archived, or deleted habit, when a user attempts to create a
    new check-in, then the app rejects the action.
 5. Given a check-in belonging to another account, when a user attempts to
    view or change it, then the action is denied.
+6. Given an owned active habit and any past calendar date, when the user
+   backfills a completion for that date, then it is saved and included in the
+   corresponding progress period.
+7. Given a future calendar date, when the user attempts to create a check-in,
+   then the app rejects the action and does not change progress.
 
 ## Out of scope
 
 Streaks, partial completion, free-text check-in notes, and third-party data
 imports.
-
-## Open questions for review
-
-- Should users be allowed to backfill check-ins for past dates, or only
-  correct dates already recorded? The exact backfill window is not defined in
-  this draft.

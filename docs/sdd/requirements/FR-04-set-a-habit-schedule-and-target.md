@@ -26,8 +26,8 @@ routine or a set number of times per week.
 ## Scope and rules
 
 - **Daily schedule:** the habit is due each calendar day while active.
-- **Weekly target:** the user sets a whole-number target of at least one
-  completion per calendar week.
+- **Weekly target:** the user sets a whole-number target from 1 through 7
+  completions per calendar week.
 - A completion counts toward the week in which its date falls.
 - For the MVP, a calendar week is Monday through Sunday.
 - A habit can have at most one completion per date; additional attempts on
@@ -44,9 +44,9 @@ routine or a set number of times per week.
    habit is due on each day it is active.
 2. Given a user creating or editing a habit, when they select a weekly target
    and enter a valid whole number, then the target is saved and displayed.
-3. Given a target that is missing, zero, negative, fractional, or otherwise
-   invalid, when the user saves, then the schedule is not saved and the user
-   receives actionable feedback.
+3. Given a target that is missing, less than 1, greater than 7, fractional, or
+   otherwise invalid, when the user saves, then the schedule is not saved and
+   the user receives actionable feedback.
 4. Given a completion dated Monday through Sunday, when weekly progress is
    calculated, then it is counted in that Monday-to-Sunday week only.
 5. Given a completion already recorded for a habit on a date, when another
@@ -57,8 +57,3 @@ routine or a set number of times per week.
 
 Custom weekdays, multiple daily check-ins, reminders, and time-of-day
 scheduling.
-
-## Open questions for review
-
-- Should daily habits also allow skipped/rest days? The current draft treats
-  daily habits as due every active calendar day.

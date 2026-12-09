@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · GetBetter{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>{{ title }}</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="field">
+      {{ form.name.label }}
+      {{ form.name(maxlength=100, required=true, aria_describedby="name-help name-errors" if form.name.errors else "name-help") }}
+      <p class="field-help" id="name-help">Use 1 to 100 characters.</p>
+      {% if form.name.errors %}
+      <ul class="field-errors" id="name-errors">{% for error in form.name.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    <div class="field">
+      {{ form.category.label }}
+      {{ form.category(required=true, aria_describedby="category-errors" if form.category.errors else none) }}
+      {% if form.category.errors %}
+      <ul class="field-errors" id="category-errors">{% for error in form.category.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    <div class="field">
+      {{ form.description.label }}
+      {{ form.description(maxlength=50, aria_describedby="description-help description-errors" if form.description.errors else "description-help") }}
+      <p class="field-help" id="description-help">Optional; up to 50 characters.</p>
+      {% if form.description.errors %}
+      <ul class="field-errors" id="description-errors">{% for error in form.description.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    <div class="field">
+      {{ form.schedule_type.label }}
+      {{ form.schedule_type(required=true, aria_describedby="schedule-help schedule-errors" if form.schedule_type.errors else "schedule-help") }}
+      <p class="field-help" id="schedule-help">Choose daily or a weekly completion target.</p>
+      {% if form.schedule_type.errors %}
+      <ul class="field-errors" id="schedule-errors">{% for error in form.schedule_type.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    <div class="field">
+      {{ form.weekly_target.label }}
+      {{ form.weekly_target(inputmode="numeric", pattern="[0-9]*", maxlength=1, aria_describedby="target-help target-errors" if form.weekly_target.errors else "target-help") }}
+      <p class="field-help" id="target-help">For weekly schedules, enter a whole number from 1 to 7. Leave blank for daily.</p>
+      {% if form.weekly_target.errors %}
+      <ul class="field-errors" id="target-errors">{% for error in form.weekly_target.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      {% endif %}
+    </div>
+    <div class="actions">
+      {{ form.submit(class_="button button-primary") }}
+      <a class="button button-secondary" href="{{ url_for('habits.manage') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

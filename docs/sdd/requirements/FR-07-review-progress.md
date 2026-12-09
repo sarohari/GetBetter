@@ -54,8 +54,3 @@ toward my weekly targets.
 
 Advanced charts, lifetime analytics, streak scoring, comparisons, and
 recommendations.
-
-## Open questions for review
-
-- Confirm whether seven days is the preferred initial history window or
-  whether the first release should show a longer period.

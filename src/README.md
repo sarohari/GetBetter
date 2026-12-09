@@ -1,6 +1,34 @@
-# Application source
+# GetBetter application
 
-Application source code belongs in this directory. Product requirements and
-design specifications belong under [`docs/sdd/`](../docs/sdd/).
+The Flask application package is in [`getbetter/`](./getbetter/). Design,
+requirements, task documents, and deployment instructions are under
+[`docs/`](../docs/).
 
-No application implementation has been added yet.
+## Local setup
+
+Use Python 3.12.x, create a virtual environment, then install the
+development requirements from the repository root:
+
+```sh
+python -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/pytest
+.venv/bin/ruff check src tests
+```
+
+The default development database is `instance/getbetter.sqlite3`. Apply the
+schema and provision an account:
+
+```sh
+.venv/bin/flask --app getbetter:create_app db upgrade
+.venv/bin/flask --app getbetter:create_app create-user
+```
+
+Run locally with:
+
+```sh
+.venv/bin/flask --app getbetter:create_app run
+```
+
+See [deployment instructions](../docs/deployment.md) before configuring a
+production WSGI host.

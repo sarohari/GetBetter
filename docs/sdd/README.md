@@ -9,6 +9,9 @@ from application source code.
 - [`requirements/`](./requirements/) — one file per product requirement.
 - [`specs/`](./specs/) — technical and interaction specifications derived from
   reviewed requirements.
+- [`design/`](./design/) — task-ready implementation designs derived from
+  approved specifications.
+- [`tasks/`](./tasks/) — implementation work items derived from the designs.
 
 Requirements describe **what** the product must do and the outcomes users
 need. Specifications will describe **how** an approved requirement is

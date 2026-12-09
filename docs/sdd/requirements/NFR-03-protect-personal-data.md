@@ -48,8 +48,3 @@ early MVP.
 
 Security certification, regulatory compliance claims, and advanced
 authentication options such as multi-factor authentication.
-
-## Open questions for review
-
-- Before public launch, decide whether self-registration is acceptable or
-  whether accounts should be invitation-only.
