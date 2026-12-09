@@ -6,9 +6,9 @@ import pytest
 from sqlalchemy import select
 from werkzeug.security import check_password_hash
 
-from getbetter import create_app
-from getbetter.extensions import db
-from getbetter.models import User
+from hitchstep import create_app
+from hitchstep.extensions import db
+from hitchstep.models import User
 
 
 def test_create_user_command_hashes_password_and_prevents_casefold_duplicates(app):
@@ -164,7 +164,7 @@ def test_authenticated_navigation_marks_the_current_section(client, add_user):
 
 
 def test_safe_next_url_allows_local_path_only(app):
-    from getbetter.auth.routes import _safe_next_url
+    from hitchstep.auth.routes import _safe_next_url
 
     with app.app_context():
         assert _safe_next_url("/progress") == "/progress"

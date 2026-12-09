@@ -22,7 +22,7 @@ explicit POST action to resolve a reward.
 
 - Add a `rewards` Flask blueprint and register it in the application factory.
 - Keep reward routes, forms, and progress projection in the new rewards
-  package. Add reward models to `src/getbetter/models/` and export them from
+  package. Add reward models to `src/hitchstep/models/` and export them from
   `models/__init__.py`.
 - Reuse the existing Flask-Login, Flask-WTF, SQLAlchemy, application
   timezone, flash-message, and error conventions.

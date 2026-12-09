@@ -44,7 +44,7 @@ Flask-SQLAlchemy, Werkzeug, and SQLite stack defined in
 - The operator is authorized to access the host's application environment.
 - The command uses the application's configured `DATABASE_PATH`, defaulting
   in production to
-  `/home/<pythonanywhere-username>/data/getbetter.sqlite3`.
+  `/home/<pythonanywhere-username>/data/hitchstep.sqlite3`.
 
 ### 3.2 Flow
 

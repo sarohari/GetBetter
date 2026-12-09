@@ -58,8 +58,8 @@ Treat WCAG 2.2 AA as the test target only; do not claim formal certification.
 ## 5. Implementation record
 
 - Shared theme tokens and responsive page styles are in
-  `src/getbetter/static/css/base.css`.
-- `src/getbetter/templates/base.html` provides shared navigation, active-page
+  `src/hitchstep/static/css/base.css`.
+- `src/hitchstep/templates/base.html` provides shared navigation, active-page
   indication, and page landmarks.
 - Feature templates retain native forms and text-based status while adopting
   the shared dark arcade-inspired appearance.

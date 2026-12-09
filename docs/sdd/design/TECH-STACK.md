@@ -19,7 +19,7 @@ Use the source layout below, adjusting private module boundaries only where
 feature design requires:
 
 ```text
-src/getbetter/
+src/hitchstep/
   __init__.py
   config.py
   extensions.py
@@ -43,7 +43,7 @@ optional/local.
 
 Use environment-backed settings for `SECRET_KEY`, `DATABASE_PATH`, and
 environment mode. Tests use an isolated temporary database. Development may
-use `instance/getbetter.sqlite3`; production defaults to the persistent
+use `instance/hitchstep.sqlite3`; production defaults to the persistent
 PythonAnywhere data path. Enable SQLite foreign keys on connection.
 
 Use SQLAlchemy models and Alembic migrations; do not create production

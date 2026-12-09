@@ -6,9 +6,9 @@ from types import SimpleNamespace
 import pytest
 from werkzeug.security import generate_password_hash
 
-from getbetter import create_app
-from getbetter.extensions import db
-from getbetter.models import CheckIn, Habit, User
+from hitchstep import create_app
+from hitchstep.extensions import db
+from hitchstep.models import CheckIn, Habit, User
 
 
 @pytest.fixture

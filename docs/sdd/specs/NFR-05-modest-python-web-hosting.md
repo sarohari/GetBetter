@@ -28,7 +28,7 @@ target and compatible modest Python hosting accounts.
 
 - Use one SQLite database file on the hosting account.
 - Default production to
-  `/home/<pythonanywhere-username>/data/getbetter.sqlite3`.
+  `/home/<pythonanywhere-username>/data/hitchstep.sqlite3`.
 - Permit `DATABASE_PATH` deployment configuration to override the default.
 - Create the persistent data directory before first launch.
 - Enable SQLite foreign-key enforcement for application connections.

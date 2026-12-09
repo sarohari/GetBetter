@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Page not found · GetBetter{% endblock %}
+{% block title %}Request could not be verified · HitchStep{% endblock %}
 {% block content %}
 <section class="narrow">
-  <p class="eyebrow">PAGE NOT FOUND</p>
-  <h1>Page not found</h1>
-  <p>That page or record is unavailable.</p>
+  <p class="eyebrow">REQUEST CHECK</p>
+  <h1>Request could not be verified</h1>
+  <p>Reload the page and try again. No change was made.</p>
   {% if current_user.is_authenticated %}
   <a href="{{ url_for('habits.today') }}">Return to today</a>
   {% else %}

@@ -17,7 +17,7 @@ Use one SQLite database outside the source checkout and public/static files.
 The production default is:
 
 ```text
-/home/<pythonanywhere-username>/data/getbetter.sqlite3
+/home/<pythonanywhere-username>/data/hitchstep.sqlite3
 ```
 
 Create the `data` directory under the hosting account before first launch.
@@ -46,7 +46,7 @@ Do not run Flask's development server in production. Install the production
 dependencies, then run migrations from the application environment:
 
 ```sh
-flask --app getbetter:create_app db upgrade
+flask --app hitchstep:create_app db upgrade
 ```
 
 The application does not create or migrate production tables on startup.
@@ -58,7 +58,7 @@ An authorized operator with access to the application environment provisions
 accounts from the host shell:
 
 ```sh
-flask --app getbetter:create_app create-user
+flask --app hitchstep:create_app create-user
 ```
 
 The command prompts for username and password without echoing the password.

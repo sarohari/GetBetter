@@ -1,13 +1,13 @@
-# GetBetter application
+# HitchStep application
 
-The Flask application package is in [`getbetter/`](./getbetter/). Design,
+The Flask application package is in [`hitchstep/`](./hitchstep/). Design,
 requirements, task documents, and deployment instructions are under
 [`docs/`](../docs/).
 
 ## Interface styling
 
 The server-rendered screens share the arcade-inspired dark theme defined in
-[`base.css`](./getbetter/static/css/base.css). It uses local CSS and system
+[`base.css`](./hitchstep/static/css/base.css). It uses local CSS and system
 fonts only. The visual treatment does not add game mechanics or change habit
 tracking behavior; progress language remains neutral and supportive.
 
@@ -23,18 +23,18 @@ python -m venv .venv
 .venv/bin/ruff check src tests
 ```
 
-The default development database is `instance/getbetter.sqlite3`. Apply the
+The default development database is `instance/hitchstep.sqlite3`. Apply the
 schema and provision an account:
 
 ```sh
-.venv/bin/flask --app getbetter:create_app db upgrade
-.venv/bin/flask --app getbetter:create_app create-user
+.venv/bin/flask --app hitchstep:create_app db upgrade
+.venv/bin/flask --app hitchstep:create_app create-user
 ```
 
 Run locally with:
 
 ```sh
-.venv/bin/flask --app getbetter:create_app run
+.venv/bin/flask --app hitchstep:create_app run
 ```
 
 See [deployment instructions](../docs/deployment.md) before configuring a

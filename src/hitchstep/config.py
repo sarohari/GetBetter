@@ -9,5 +9,5 @@ def database_path_for_environment(environment: str, instance_path: str) -> Path:
     if configured:
         return Path(configured).expanduser().resolve()
     if environment == "production":
-        return (Path.home() / "data" / "getbetter.sqlite3").resolve()
-    return (Path(instance_path) / "getbetter.sqlite3").resolve()
+        return (Path.home() / "data" / "hitchstep.sqlite3").resolve()
+    return (Path(instance_path) / "hitchstep.sqlite3").resolve()

@@ -6,9 +6,9 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.exc import SQLAlchemyError
 
-from getbetter.extensions import db
-from getbetter.habits.scheduling import current_date, current_week, parse_iso_date
-from getbetter.models import CheckIn, Habit
+from hitchstep.extensions import db
+from hitchstep.habits.scheduling import current_date, current_week, parse_iso_date
+from hitchstep.models import CheckIn, Habit
 
 
 def sign_in(client, username="TestUser"):
@@ -521,7 +521,7 @@ def test_calendar_helpers_use_monday_week_and_strict_dates(app):
 def test_configured_timezone_defines_current_date(app, monkeypatch):
     from datetime import datetime
 
-    import getbetter.habits.scheduling as scheduling
+    import hitchstep.habits.scheduling as scheduling
 
     class FixedClock:
         @staticmethod

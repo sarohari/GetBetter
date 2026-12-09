@@ -19,7 +19,7 @@ Run through the host's supported WSGI entry point, never Flask's development
 server in production. Keep one SQLite database outside replaceable source
 and public/static directories. Default production path:
 
-`/home/<pythonanywhere-username>/data/getbetter.sqlite3`
+`/home/<pythonanywhere-username>/data/hitchstep.sqlite3`
 
 Allow `DATABASE_PATH` override and require the operator to create the
 persistent directory before initial launch. Enable SQLite foreign-key

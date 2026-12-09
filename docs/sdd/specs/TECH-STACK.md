@@ -59,7 +59,7 @@ Proposed source layout:
 
 ```text
 src/
-  getbetter/
+  hitchstep/
     __init__.py       # Application factory and extension initialization
     config.py         # Environment-backed configuration
     extensions.py     # Shared Flask extensions
@@ -83,7 +83,7 @@ may change during implementation while preserving the responsibilities above.
 
 - Use one SQLite database file for all users, habits, and check-ins.
 - On PythonAnywhere, use
-  `/home/<pythonanywhere-username>/data/getbetter.sqlite3` as the default
+  `/home/<pythonanywhere-username>/data/hitchstep.sqlite3` as the default
   database file location. Create the `data` directory under the hosting
   account before first launch.
 - Keep the database in persistent, non-public storage, outside the source
@@ -146,11 +146,11 @@ configuration supplies:
 
 - A strong, unique session signing secret.
 - `DATABASE_PATH`, defaulting in production to
-  `/home/<pythonanywhere-username>/data/getbetter.sqlite3`.
+  `/home/<pythonanywhere-username>/data/hitchstep.sqlite3`.
 - An application environment setting distinguishing development, test, and
   production behavior.
 
-Development may use `instance/getbetter.sqlite3`; tests must use an isolated
+Development may use `instance/hitchstep.sqlite3`; tests must use an isolated
 temporary database. Neither may connect to or alter the production database.
 
 ## 8. Hosting and operations
@@ -198,6 +198,6 @@ This stack is intended to support:
   selected PythonAnywhere plan when deploying.
 - The proposed source layout and dependency-management approach are approved.
 - The production database path is
-  `/home/<pythonanywhere-username>/data/getbetter.sqlite3`, with
+  `/home/<pythonanywhere-username>/data/hitchstep.sqlite3`, with
   `DATABASE_PATH` available to override it.
 - Backups and restore procedures are intentionally excluded from the MVP.

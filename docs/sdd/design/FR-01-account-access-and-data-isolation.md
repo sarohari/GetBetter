@@ -19,7 +19,7 @@ and must make ownership checks a server-side invariant.
 ## 2. Proposed module structure
 
 ```text
-src/getbetter/
+src/hitchstep/
   __init__.py             # Application factory and extension setup
   config.py               # Environment-backed Flask configuration
   extensions.py           # db, migrate, login_manager, csrf
@@ -58,7 +58,7 @@ Add environment-backed configuration for:
 | Setting | Development/test default | Production behavior |
 |---|---|---|
 | `SECRET_KEY` | Test-only value | Required; application startup fails if absent |
-| `DATABASE_PATH` | Isolated test or `instance/getbetter.sqlite3` | Default is the PythonAnywhere persistent data path |
+| `DATABASE_PATH` | Isolated test or `instance/hitchstep.sqlite3` | Default is the PythonAnywhere persistent data path |
 | `SESSION_COOKIE_HTTPONLY` | `True` | `True` |
 | `SESSION_COOKIE_SAMESITE` | `Lax` | `Lax` |
 | `SESSION_COOKIE_SECURE` | `False` only for local HTTP testing | `True` over production HTTPS |

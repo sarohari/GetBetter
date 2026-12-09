@@ -24,7 +24,7 @@ point.
 - [ ] Initialize Flask-SQLAlchemy, Flask-Migrate, Flask-Login, and
   Flask-WTF/CSRF through shared extension setup.
 - [ ] Configure SQLite connections to enable foreign-key enforcement.
-- [ ] Establish `src/getbetter/`, templates/static paths, and an isolated
+- [ ] Establish `src/hitchstep/`, templates/static paths, and an isolated
   pytest fixture using a temporary database.
 - [ ] Add production and development dependency manifests with only
   approved, purpose-documented packages.

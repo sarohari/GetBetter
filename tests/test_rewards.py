@@ -5,9 +5,9 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 from sqlalchemy import func, select
 
-from getbetter.extensions import db
-from getbetter.habits.scheduling import current_date
-from getbetter.models import (
+from hitchstep.extensions import db
+from hitchstep.habits.scheduling import current_date
+from hitchstep.models import (
     CheckIn,
     Habit,
     PersonalReward,
@@ -251,7 +251,7 @@ def test_met_reward_requires_explicit_review_and_freezes_snapshot(
         assert db.session.get(PersonalReward, reward_id).resolved_at is None
 
     tomorrow = today + timedelta(days=1)
-    monkeypatch.setattr("getbetter.rewards.routes.current_date", lambda: tomorrow)
+    monkeypatch.setattr("hitchstep.rewards.routes.current_date", lambda: tomorrow)
     response = client.post(f"/rewards/{reward_id}/resolve", follow_redirects=True)
     assert response.status_code == 200
     assert b"Earned" in response.data
@@ -305,7 +305,7 @@ def test_missed_reward_can_defer_and_choose_outcome(
         reward_id = reward.id
     check_in = add_check_in(habit.id, today)
     tomorrow = today + timedelta(days=2)
-    monkeypatch.setattr("getbetter.rewards.routes.current_date", lambda: tomorrow)
+    monkeypatch.setattr("hitchstep.rewards.routes.current_date", lambda: tomorrow)
 
     response = client.post(f"/rewards/{reward_id}/resolve", follow_redirects=True)
     assert response.status_code == 200
@@ -427,7 +427,7 @@ def test_upcoming_target_removal_and_active_target_lock(
         assert len(reward.targets) == 1
 
     monkeypatch.setattr(
-        "getbetter.rewards.routes.current_date", lambda: today + timedelta(days=2)
+        "hitchstep.rewards.routes.current_date", lambda: today + timedelta(days=2)
     )
     with app.app_context():
         remaining = db.session.scalar(
