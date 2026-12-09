@@ -9,6 +9,45 @@
   </div>
   <a class="button button-primary" href="{{ url_for('habits.create') }}">Create a habit</a>
 </div>
+{% if reward_summaries %}
+<section class="home-rewards" aria-labelledby="home-rewards-heading">
+  <div class="group-heading">
+    <h2 id="home-rewards-heading">Personal rewards</h2>
+    <a href="{{ url_for('rewards.index') }}">View all rewards</a>
+  </div>
+  <div class="home-reward-list">
+    {% for item in reward_summaries %}
+    <article class="home-reward-card">
+      <div class="home-reward-heading">
+        <h3><a href="{{ url_for('rewards.detail', reward_id=item.reward.id) }}">{{ item.reward.description }}</a></h3>
+        {% if item.is_upcoming %}
+        <span class="status">Upcoming</span>
+        {% elif item.is_active %}
+        <span class="status">In progress</span>
+        {% elif item.is_ended_unresolved %}
+        <span class="status">Ready to review</span>
+        {% else %}
+        <span class="status">Choose an outcome</span>
+        {% endif %}
+      </div>
+      <p class="field-help">{{ item.reward.start_date.strftime("%b %-d") }} – {{ item.reward.end_date.strftime("%b %-d, %Y") }}</p>
+      <ul class="home-reward-targets">
+        {% for target in item.targets %}
+        <li><span>{{ target.habit_name }}</span><span>{{ target.completed_days }} / {{ target.required_days }} days</span></li>
+        {% endfor %}
+      </ul>
+      {% if item.is_ended_unresolved %}
+      <a class="button button-secondary" href="{{ url_for('rewards.detail', reward_id=item.reward.id) }}">Review reward</a>
+      {% elif item.is_awaiting_decision %}
+      <a class="button button-secondary" href="{{ url_for('rewards.detail', reward_id=item.reward.id) }}">Choose an outcome</a>
+      {% elif item.is_upcoming %}
+      <a class="button button-secondary" href="{{ url_for('rewards.edit', reward_id=item.reward.id) }}">Edit reward</a>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% if habits %}
   {% set daily_habits = habits|selectattr("habit.schedule_type", "equalto", "daily")|list %}
   {% set weekly_habits = habits|selectattr("habit.schedule_type", "equalto", "weekly")|list %}

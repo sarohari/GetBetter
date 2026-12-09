@@ -16,6 +16,7 @@ from .config import database_path_for_environment
 from .extensions import csrf, db, login_manager, migrate
 from .habits import habits_bp
 from .models import User
+from .rewards import rewards_bp
 
 
 def create_app(test_config: dict[str, Any] | None = None) -> Flask:
@@ -86,6 +87,7 @@ def create_app(test_config: dict[str, Any] | None = None) -> Flask:
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(habits_bp)
+    app.register_blueprint(rewards_bp)
     register_commands(app)
 
     @app.get("/health")

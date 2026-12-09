@@ -15,6 +15,7 @@ reviewed requirements or specifications.
 - [FR-07 — Review progress](./FR-07-review-progress.md)
 - [FR-08 — Provide validation and feedback](./FR-08-provide-validation-and-feedback.md)
 - [FR-09 — Overall progress dashboard](./FR-09-overall-progress-dashboard.md)
+- [FR-10 — Personal rewards for habit goals](./FR-10-personal-rewards.md)
 - [NFR-01 — Keep the application lightweight](./NFR-01-lightweight-application.md)
 - [NFR-02 — Support responsive and accessible use](./NFR-02-responsive-and-accessible-use.md)
 - [NFR-03 — Protect personal data](./NFR-03-protect-personal-data.md)

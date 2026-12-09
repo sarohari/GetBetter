@@ -164,6 +164,82 @@ p { margin-block: 0.5rem 1rem; }
 .weekly-progress progress { width: 9rem; height: 0.55rem; accent-color: var(--brand); }
 .weekly-progress span { color: var(--muted); font-size: 0.85rem; }
 
+.home-rewards, .reward-card, .reward-detail, .reward-resolution {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+.home-rewards { margin-top: 1.5rem; }
+.home-rewards > .group-heading { padding: 0 0 1rem; }
+.home-rewards > .group-heading a { font-weight: 650; }
+.home-reward-list, .reward-list { display: grid; gap: 0.8rem; }
+.home-reward-card { padding: 1rem; border: 1px solid #e1e9e4; border-radius: 0.75rem; }
+.home-reward-heading, .reward-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.home-reward-heading h3, .reward-card-heading h2 { margin: 0; font-size: 1rem; }
+.home-reward-targets, .reward-target-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+.home-reward-targets li, .reward-target-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.3rem;
+  border-bottom: 1px solid #e5ece8;
+}
+.reward-list { margin-top: 1.5rem; }
+.reward-card h2 a { color: var(--ink); }
+.reward-card .eyebrow { margin-bottom: 0.25rem; }
+.reward-prompt, .reward-suggestion {
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--info-bg);
+}
+.reward-detail { max-width: 52rem; margin-inline: auto; }
+.reward-detail > h1 { margin-bottom: 0.35rem; }
+.reward-period, .reward-rule { color: var(--muted); }
+.reward-target-section { margin-top: 1.5rem; }
+.reward-target-section h2 { margin-bottom: 0.75rem; }
+.reward-target-list-detail { gap: 0.6rem; }
+.reward-target-list-detail li {
+  align-items: center;
+  padding: 0.9rem;
+  border: 1px solid #e1e9e4;
+  border-radius: 0.7rem;
+}
+.reward-target-list-detail h3 { margin: 0; font-size: 1rem; }
+.reward-target-list-detail p { margin: 0.2rem 0 0; color: var(--muted); }
+.reward-resolution { margin-top: 1rem; }
+.reward-outcome { font-size: 1.2rem; font-weight: 750; }
+.reward-form-page { max-width: 44rem; }
+.reward-form-page > form { padding: 1.25rem; }
+.reward-date-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.reward-target-fieldset, .reward-target-row {
+  min-width: 0;
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+}
+.reward-target-fieldset > legend, .reward-target-row > legend { padding-inline: 0.35rem; font-weight: 700; }
+.reward-target-row { margin: 0.75rem 0; background: #f8faf8; }
+.target-removal-section { margin-top: 1.5rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: 0.8rem; background: var(--surface); }
+.target-removal-form { display: grid; grid-template-columns: 1fr minmax(9rem, 12rem) auto; align-items: end; gap: 0.6rem; padding-block: 0.65rem; border-top: 1px solid #e5ece8; }
+.target-removal-form label { font-size: 0.85rem; font-weight: 650; }
+.target-removal-form input { width: 100%; min-height: 2.5rem; padding: 0.4rem; border: 1px solid #71847a; border-radius: 0.4rem; }
+.linked-reward-list { display: grid; gap: 0.75rem; padding-left: 1.25rem; }
+.linked-reward-list li { padding: 0.5rem 0; }
+.linked-reward-list .field-help { display: block; }
+
 .progress-heading {
   display: flex;
   align-items: end;
@@ -418,6 +494,10 @@ form { margin: 0; }
   .today-heading { align-items: flex-start; }
   .today-groups { margin-top: 1.5rem; }
   .group-heading, .dashboard-habit { padding-inline: 1rem; }
+  .home-reward-heading, .reward-card-heading { align-items: flex-start; flex-direction: column; }
+  .home-reward-targets li, .reward-target-list li { align-items: flex-start; }
+  .reward-date-fields { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .target-removal-form { grid-template-columns: minmax(0, 1fr); }
   .weekly-progress { align-items: flex-start; flex-direction: column; gap: 0.2rem; }
   .progress-heading { align-items: flex-start; flex-direction: column; }
   .progress-visuals { grid-template-columns: minmax(0, 1fr); }

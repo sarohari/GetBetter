@@ -15,6 +15,7 @@ includes the MVP baseline and proposed enhancements:
 - [FR-07 — Review progress](./FR-07-review-progress.md)
 - [FR-08 — Provide validation and feedback](./FR-08-provide-validation-and-feedback.md)
 - [FR-09 — View an overall progress dashboard](./FR-09-overall-progress-dashboard.md)
+- [FR-10 — Set personal rewards for habit goals](./FR-10-personal-rewards.md)
 
 ## Non-functional requirements
 

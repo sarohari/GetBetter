@@ -74,6 +74,8 @@ def _form_habit(form: HabitForm, habit: Habit | None = None) -> Habit:
 @login_required
 def today():
     today_date = current_date()
+    from ..rewards.routes import homepage_reward_summaries
+
     week_start, week_end = current_week(today_date)
     habits = db.session.scalars(
         select(Habit)
@@ -116,6 +118,7 @@ def today():
         "habits/today.html",
         habits=due_habits,
         has_active_habits=bool(habits),
+        reward_summaries=homepage_reward_summaries(current_user.id, today_date),
         today=today_date,
         week_start=week_start,
     )
@@ -196,14 +199,47 @@ def archive(habit_id: int):
 @habits_bp.get("/habits/<int:habit_id>/delete")
 @login_required
 def confirm_delete(habit_id: int):
+    from ..models import PersonalReward, PersonalRewardTarget
+
     habit = _owned_habit(habit_id)
-    return render_template("habits/delete.html", habit=habit)
+    linked_rewards = db.session.execute(
+        select(PersonalRewardTarget, PersonalReward)
+        .join(PersonalReward)
+        .where(
+            PersonalRewardTarget.habit_id == habit.id,
+            PersonalReward.user_id == current_user.id,
+        )
+        .order_by(PersonalReward.start_date, PersonalReward.id)
+    ).all()
+    return render_template(
+        "habits/delete.html",
+        habit=habit,
+        linked_rewards=linked_rewards,
+        today=current_date(),
+    )
 
 
 @habits_bp.post("/habits/<int:habit_id>/delete")
 @login_required
 def delete(habit_id: int):
+    from ..models import PersonalReward, PersonalRewardTarget
+
     habit = _owned_habit(habit_id)
+    linked_reward = db.session.scalar(
+        select(PersonalRewardTarget.id)
+        .join(PersonalReward)
+        .where(
+            PersonalRewardTarget.habit_id == habit.id,
+            PersonalReward.user_id == current_user.id,
+        )
+        .limit(1)
+    )
+    if linked_reward is not None:
+        flash(
+            "Remove this habit from every reward before deleting it.",
+            "error",
+        )
+        return redirect(url_for("habits.confirm_delete", habit_id=habit.id))
     if request.form.get("confirm") != "yes":
         flash("Confirm deletion to permanently remove this habit.", "error")
         return redirect(url_for("habits.confirm_delete", habit_id=habit.id))

@@ -52,3 +52,8 @@ class Habit(db.Model):
         passive_deletes=True,
         order_by="CheckIn.date",
     )
+    reward_targets = db.relationship(
+        "PersonalRewardTarget",
+        back_populates="habit",
+        passive_deletes="all",
+    )

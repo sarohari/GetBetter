@@ -5,9 +5,9 @@
 | Type | Functional specification |
 | Status | Approved for implementation |
 | Implements | [FR-03](../requirements/FR-03-manage-a-habit-lifecycle.md) |
-| Related requirements | [FR-01](../requirements/FR-01-account-access-and-data-isolation.md), [FR-02](../requirements/FR-02-create-a-habit.md), [FR-04](../requirements/FR-04-set-a-habit-schedule-and-target.md), [FR-05](../requirements/FR-05-record-and-correct-check-ins.md), [FR-07](../requirements/FR-07-review-progress.md), [FR-08](../requirements/FR-08-provide-validation-and-feedback.md), [NFR-02](../requirements/NFR-02-responsive-and-accessible-use.md), [NFR-03](../requirements/NFR-03-protect-personal-data.md), [NFR-05](../requirements/NFR-05-modest-python-web-hosting.md) |
+| Related requirements | [FR-01](../requirements/FR-01-account-access-and-data-isolation.md), [FR-02](../requirements/FR-02-create-a-habit.md), [FR-04](../requirements/FR-04-set-a-habit-schedule-and-target.md), [FR-05](../requirements/FR-05-record-and-correct-check-ins.md), [FR-07](../requirements/FR-07-review-progress.md), [FR-08](../requirements/FR-08-provide-validation-and-feedback.md), [FR-10](../requirements/FR-10-personal-rewards.md), [NFR-02](../requirements/NFR-02-responsive-and-accessible-use.md), [NFR-03](../requirements/NFR-03-protect-personal-data.md), [NFR-05](../requirements/NFR-05-modest-python-web-hosting.md) |
 | Stack | [MVP technology stack](./TECH-STACK.md) |
-| Scope | MVP habit editing, lifecycle changes, ownership checks, confirmation, and deletion |
+| Scope | MVP habit editing, lifecycle changes, ownership checks, confirmation, and reward-aware deletion |
 
 ## 1. Purpose
 
@@ -57,7 +57,7 @@ The habit lifecycle is:
 | `active` | Archive | `archived` | Yes |
 | `paused` | Archive | `archived` | Yes |
 | `archived` | Pause, resume, or archive | No state change | No |
-| Any retained state | Delete | Deleted record | Yes, if owned |
+| Any retained state | Delete | Deleted record | Yes, if owned and no reward target references it |
 
 - Pausing is reversible through resume.
 - Archiving is terminal in the MVP. The specification provides no unarchive
@@ -139,15 +139,30 @@ The deletion action is distinct from pause and archive.
   deletes all associated check-ins.
 - The confirmation page provides an explicit cancel control that does not
   submit a state-changing request.
+- Before rendering a usable confirmation, check whether any reward target
+  still references the habit. If so, explain that the habit cannot be deleted
+  until the user removes it from every applicable reward.
+- An upcoming reward target can be removed from its criteria before the
+  period begins. Targets in active or awaiting-decision rewards are locked;
+  the user must finalize those rewards before unlinking the habit.
+- A finalized reward target can be unlinked. Preserve its habit-name,
+  required-count, resolved-progress, and outcome snapshots as history.
+  Unlinking must not revise the finalized outcome.
 - `POST /habits/<habit_id>/delete` requires valid CSRF protection and a clear
   confirmation field or control indicating the user confirmed deletion.
 - Cancelling or following the cancel link leaves the habit and check-ins
   unchanged.
+- Recheck for reward target references during the delete transaction. If any
+  remain, reject deletion with clear feedback and leave the habit, check-ins,
+  reward targets, and reward outcomes unchanged.
 - On successful validation and confirmation, delete the habit and associated
   check-ins in one SQLAlchemy transaction.
 - Configure the database relationship or explicit deletion logic so both the
   habit and all check-ins are removed atomically. SQLite foreign-key
   enforcement must be enabled for application connections.
+- Use a restrictive reward-target foreign key as a database-level backstop.
+  A habit may be deleted only after upcoming target rows have been removed
+  and finalized target rows have been explicitly unlinked.
 - A database error rolls back the transaction and produces a clear recoverable
   error. It must not report deletion as successful or leave a partially
   deleted habit.
@@ -178,7 +193,10 @@ exist.
 
 Use a stable habit identifier and a non-null foreign key to the owning
 account. Check-ins remain associated with their parent habit and are
-authorized through the same owner relationship.
+authorized through the same owner relationship. A reward target's habit
+reference is nullable only after the reward is finalized; it uses restrictive
+delete behavior so a linked habit cannot be deleted accidentally. The
+finalized target snapshot remains after unlinking.
 
 Deleting a habit must remove each associated check-in. The implementation
 must not leave orphaned check-ins. Browser storage is not a lifecycle source
@@ -202,20 +220,28 @@ SQLite database.
 6. Archive an owned paused habit and verify the result is archived.
 7. Attempt pause, resume, or archive on an invalid source state and verify
    that no unintended state change occurs.
-8. Open deletion confirmation for an owned habit and verify the page states
-   that check-ins will also be deleted.
-9. Cancel deletion and verify the habit and check-ins remain unchanged.
-10. Confirm deletion and verify the habit and all associated check-ins are
-    deleted in one transaction.
-11. Attempt edit or lifecycle POST requests for another account's habit and
-    verify denial with no record change.
-12. Attempt lifecycle requests while signed out and verify no record change.
-13. Submit lifecycle forms with missing or invalid CSRF tokens and verify that
-    no state or check-in data changes.
-14. Simulate edit or delete database failures and verify rollback, clear
-    failure feedback, and no success-shaped response.
-15. With keyboard-only and narrow-viewport testing, verify lifecycle controls,
-    edit feedback, and deletion confirmation are usable and readable.
+8. Open deletion confirmation for an owned habit with no reward target links
+    and verify the page states that check-ins will also be deleted.
+9. Attempt deletion while the habit is linked to an upcoming reward and
+    verify deletion is blocked until the target is removed.
+10. Attempt deletion while the habit is linked to an active or
+     awaiting-decision reward and verify deletion is blocked; after finalizing
+     and unlinking the target, verify the historical reward snapshot remains.
+11. Cancel deletion and verify the habit and check-ins remain unchanged.
+12. Confirm eligible deletion and verify the habit and all associated
+     check-ins are deleted in one transaction.
+13. Race or bypass application-level checks and verify the restrictive
+     foreign key prevents deletion while any reward target still references
+     the habit.
+14. Attempt edit or lifecycle POST requests for another account's habit and
+     verify denial with no record change.
+15. Attempt lifecycle requests while signed out and verify no record change.
+16. Submit lifecycle forms with missing or invalid CSRF tokens and verify that
+     no state or check-in data changes.
+17. Simulate edit or delete database failures and verify rollback, clear
+     failure feedback, and no success-shaped response.
+18. With keyboard-only and narrow-viewport testing, verify lifecycle controls,
+     edit feedback, and deletion confirmation are usable and readable.
 
 ## 12. Out of scope
 
