@@ -140,6 +140,29 @@ def test_login_page_has_associated_labels(client):
     assert b'for="password"' in response.data
 
 
+def test_authenticated_navigation_marks_the_current_section(client, add_user):
+    add_user()
+    client.post(
+        "/login",
+        data={"username": "TestUser", "password": "correct horse battery"},
+    )
+
+    for path, current_href in (
+        ("/", "/"),
+        ("/habits/new", "/habits/manage"),
+        ("/progress", "/progress"),
+        ("/rewards/new", "/rewards"),
+    ):
+        response = client.get(path)
+        assert response.status_code == 200
+        page = response.get_data(as_text=True)
+        navigation = page.split('<nav aria-label="Main navigation">', 1)[1].split(
+            "</nav>", 1
+        )[0]
+        assert f'<a href="{current_href}" aria-current="page">' in navigation
+        assert navigation.count('aria-current="page"') == 1
+
+
 def test_safe_next_url_allows_local_path_only(app):
     from getbetter.auth.routes import _safe_next_url
 

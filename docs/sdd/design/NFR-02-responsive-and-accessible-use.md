@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Type | Implementation design |
-| Status | Ready for task decomposition |
+| Status | Implemented |
 | Specification | [NFR-02](../specs/NFR-02-responsive-and-accessible-use.md) |
 | Requirement | [NFR-02](../requirements/NFR-02-responsive-and-accessible-use.md) |
 | Related designs | [FR-02](./FR-02-create-a-habit.md), [FR-06](./FR-06-view-habits-due-today.md), [FR-08](./FR-08-provide-validation-and-feedback.md) |
@@ -12,15 +12,23 @@
 
 Set shared HTML and CSS implementation rules so core server-rendered workflows
 reflow across viewports and are operable with keyboard and assistive
-technology.
+technology. Apply a consistent arcade-inspired visual theme without changing
+the app's habit-tracking behavior.
 
-## 2. Layout and styles
+## 2. Visual system, layout, and styles
 
 Use mobile-first local CSS and system fonts. Define shared spacing, colors,
 typography, content width, button/input, and focus styles in the base
-stylesheet. Prefer fluid sizing and wrapping layouts over fixed-width content.
-Core forms, lists, actions, and progress states must not require horizontal
-scrolling at narrow viewports.
+stylesheet. Use a deep-navy canvas, raised charcoal-purple surfaces, bright
+lime primary actions, and violet/amber accents. Prefer fluid sizing and
+wrapping layouts over fixed-width content. Core forms, lists, actions, and
+progress states must not require horizontal scrolling at narrow viewports.
+
+The arcade influence is visual only. Do not introduce XP, levels, streaks,
+leaderboards, failure states, or competitive language; follow
+[NFR-06](./NFR-06-supportive-progress-language.md) for neutral, supportive
+progress wording. Use color alongside visible text or accessible names to
+communicate completion, status, and validation.
 
 Keep controls comfortably spaced and ensure visible text or accessible names.
 Do not load third-party runtime assets. Preserve basic usability when styles
@@ -47,10 +55,12 @@ tree. Check that ordinary page content has no horizontal overflow.
 
 Treat WCAG 2.2 AA as the test target only; do not claim formal certification.
 
-## 5. Implementation tasks
+## 5. Implementation record
 
-1. Establish shared semantic base template and mobile-first CSS tokens.
-2. Apply accessible form/status patterns to each core page.
-3. Add responsive and keyboard checks to feature acceptance.
-4. Run automated accessibility checks where already supported and manually
-   verify assistive-technology reading order.
+- Shared theme tokens and responsive page styles are in
+  `src/getbetter/static/css/base.css`.
+- `src/getbetter/templates/base.html` provides shared navigation, active-page
+  indication, and page landmarks.
+- Feature templates retain native forms and text-based status while adopting
+  the shared dark arcade-inspired appearance.
+- Automated and manual checks remain subject to the verification plan above.

@@ -4,6 +4,13 @@ The Flask application package is in [`getbetter/`](./getbetter/). Design,
 requirements, task documents, and deployment instructions are under
 [`docs/`](../docs/).
 
+## Interface styling
+
+The server-rendered screens share the arcade-inspired dark theme defined in
+[`base.css`](./getbetter/static/css/base.css). It uses local CSS and system
+fonts only. The visual treatment does not add game mechanics or change habit
+tracking behavior; progress language remains neutral and supportive.
+
 ## Local setup
 
 Use Python 3.12.x, create a virtual environment, then install the
